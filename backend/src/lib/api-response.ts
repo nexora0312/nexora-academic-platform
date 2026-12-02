@@ -1,3 +1,5 @@
+import type { ApiErrorResponse, ApiMeta } from "@/types/api";
+
 export type ApiSuccess<T = unknown, M = unknown> = {
   success: true;
   message: string;
@@ -5,26 +7,20 @@ export type ApiSuccess<T = unknown, M = unknown> = {
   meta: M;
 };
 
-export type ApiError = {
-  success: false;
-  message: string;
-  data: null;
-  errors: unknown[];
-  meta: unknown;
-};
+export type ApiError = ApiErrorResponse;
 
-export function successResponse<T, M = unknown>(
+export function successResponse<T, M extends ApiMeta = ApiMeta>(
   data: T,
-  message = "Success",
-  meta = null as M,
-): ApiSuccess<T, M> {
+  message = "Request completed successfully",
+  meta: M | null = null,
+): ApiSuccess<T, M | null> {
   return { success: true, message, data, meta };
 }
 
 export function errorResponse(
-  message: string,
+  message = "Request failed",
   errors: unknown[] = [],
-  meta: unknown = null,
+  meta: ApiMeta | null = null,
 ): ApiError {
-  return { success: false, message, data: null, errors, meta };
+  return { success: false, message, errors, meta };
 }

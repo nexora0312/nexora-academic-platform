@@ -29,5 +29,11 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "vitest": "^2.1.9"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.0": true,
+    "@prisma/engines@6.19.0": true,
+    "prisma@6.19.0": true,
+    "esbuild@0.28.2": true
   }
 }
