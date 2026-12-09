@@ -8,21 +8,13 @@ import type {
 const userSelect = {
   id: true,
   email: true,
-  isActive: true,
+  firstName: true,
+  lastName: true,
+  status: true,
   role: {
     select: {
       id: true,
       name: true,
-    },
-  },
-  studentProfile: {
-    select: {
-      displayName: true,
-    },
-  },
-  lecturerProfile: {
-    select: {
-      displayName: true,
     },
   },
   createdAt: true,
@@ -33,20 +25,12 @@ const authenticationUserSelect = {
   id: true,
   email: true,
   passwordHash: true,
-  isActive: true,
+  firstName: true,
+  lastName: true,
+  status: true,
   role: {
     select: {
       name: true,
-    },
-  },
-  studentProfile: {
-    select: {
-      displayName: true,
-    },
-  },
-  lecturerProfile: {
-    select: {
-      displayName: true,
     },
   },
 } as const satisfies Prisma.UserSelect;
@@ -57,10 +41,13 @@ export type AuthenticationUserRecord = Prisma.UserGetPayload<{
 }>;
 
 function toPublicUser(user: UserRecord) {
-  const { studentProfile, lecturerProfile, ...publicUser } = user;
+  const { status, firstName, lastName, ...publicUser } = user;
   return {
     ...publicUser,
-    name: studentProfile?.displayName ?? lecturerProfile?.displayName ?? null,
+    firstName,
+    lastName,
+    isActive: status === "ACTIVE",
+    name: `${firstName} ${lastName}`.trim(),
   };
 }
 
@@ -101,7 +88,7 @@ export const userRepository = {
       where: {
         id: sessionId,
         expiresAt: { gt: now },
-        user: { isActive: true },
+        user: { status: "ACTIVE" },
       },
       select: {
         userId: true,
@@ -130,8 +117,10 @@ export const userRepository = {
       data: {
         email: input.email,
         passwordHash,
+        firstName: input.firstName,
+        lastName: input.lastName,
         roleId,
-        isActive: input.isActive,
+        status: input.isActive ? "ACTIVE" : "INACTIVE",
       },
       select: userSelect,
     });
@@ -143,7 +132,9 @@ export const userRepository = {
       where: { id },
       data: {
         ...(input.email === undefined ? {} : { email: input.email }),
-        ...(input.isActive === undefined ? {} : { isActive: input.isActive }),
+        ...(input.isActive === undefined
+          ? {}
+          : { status: input.isActive ? "ACTIVE" : "INACTIVE" }),
         ...(roleId === undefined ? {} : { roleId }),
       },
       select: userSelect,

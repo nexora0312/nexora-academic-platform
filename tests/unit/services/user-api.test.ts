@@ -6,6 +6,8 @@ describe("user API service", () => {
   const user = {
     id: "550e8400-e29b-41d4-a716-446655440000",
     name: "Alex Student",
+    firstName: "Alex",
+    lastName: "Student",
     email: "alex@example.com",
     isActive: true,
     role: {
@@ -81,6 +83,8 @@ describe("user API service", () => {
       userApi.create({
         email: "alex@example.com",
         password: "a-secure-password",
+        firstName: "Alex",
+        lastName: "Student",
         roleName: "STUDENT",
         isActive: true,
       }),
@@ -115,6 +119,8 @@ describe("user API service", () => {
       userApi.create({
         email: "not-an-email",
         password: "short",
+        firstName: "Alex",
+        lastName: "Student",
         roleName: "STUDENT",
         isActive: true,
       }),

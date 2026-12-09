@@ -27,6 +27,8 @@ const fieldClassName =
 export function UserForm({ user, onSubmit }: UserFormProps) {
   const [email, setEmail] = useState(user?.email ?? "");
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState(user?.firstName ?? "");
+  const [lastName, setLastName] = useState(user?.lastName ?? "");
   const [roleName, setRoleName] = useState<UserRole>(
     user?.role.name ?? "STUDENT",
   );
@@ -44,7 +46,14 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
 
     const result = user
       ? updateUserSchema.safeParse({ email, roleName, isActive })
-      : createUserSchema.safeParse({ email, password, roleName, isActive });
+      : createUserSchema.safeParse({
+          email,
+          password,
+          firstName,
+          lastName,
+          roleName,
+          isActive,
+        });
 
     if (!result.success) {
       const nextErrors: Record<string, string> = {};
@@ -105,6 +114,50 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
           </span>
         )}
       </label>
+
+      {!user && (
+        <>
+          <label className="block text-sm font-medium text-slate-800" htmlFor="user-first-name">
+            First name
+            <input
+              aria-describedby={fieldErrors.firstName ? "user-first-name-error" : undefined}
+              aria-invalid={Boolean(fieldErrors.firstName)}
+              autoComplete="given-name"
+              className={fieldClassName}
+              id="user-first-name"
+              maxLength={100}
+              onChange={(event) => setFirstName(event.target.value)}
+              required
+              value={firstName}
+            />
+            {fieldErrors.firstName && (
+              <span className="mt-1 block text-sm font-normal text-red-700" id="user-first-name-error">
+                {fieldErrors.firstName}
+              </span>
+            )}
+          </label>
+
+          <label className="block text-sm font-medium text-slate-800" htmlFor="user-last-name">
+            Last name
+            <input
+              aria-describedby={fieldErrors.lastName ? "user-last-name-error" : undefined}
+              aria-invalid={Boolean(fieldErrors.lastName)}
+              autoComplete="family-name"
+              className={fieldClassName}
+              id="user-last-name"
+              maxLength={100}
+              onChange={(event) => setLastName(event.target.value)}
+              required
+              value={lastName}
+            />
+            {fieldErrors.lastName && (
+              <span className="mt-1 block text-sm font-normal text-red-700" id="user-last-name-error">
+                {fieldErrors.lastName}
+              </span>
+            )}
+          </label>
+        </>
+      )}
 
       {!user && (
         <label className="block text-sm font-medium text-slate-800" htmlFor="user-password">

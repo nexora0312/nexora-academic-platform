@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createUserSchema as frontendCreateUserSchema,
   updateUserSchema as frontendUpdateUserSchema,
@@ -10,11 +10,17 @@ import {
 import { assertCanManageRole } from "../../../backend/src/server/services/user.service";
 import { AppError } from "../../../backend/src/server/errors/app-error";
 
+vi.mock("../../../backend/src/server/repositories/user.repository", () => ({
+  userRepository: {},
+}));
+
 describe("User Management schemas", () => {
   it("normalizes emails and enforces the initial password requirement", () => {
     const result = backendCreateUserSchema.safeParse({
       email: "PERSON@EXAMPLE.COM",
       password: "long-enough-password",
+      firstName: "Ada",
+      lastName: "Lovelace",
       roleName: "STUDENT",
     });
 
@@ -28,8 +34,20 @@ describe("User Management schemas", () => {
       frontendCreateUserSchema.safeParse({
         email: "person@example.com",
         password: "short",
+        firstName: "Ada",
+        lastName: "Lovelace",
         roleName: "STUDENT",
         isActive: true,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      backendCreateUserSchema.safeParse({
+        email: "person@example.com",
+        password: "long-enough-password",
+        firstName: " ",
+        lastName: "Lovelace",
+        roleName: "STUDENT",
       }).success,
     ).toBe(false);
   });

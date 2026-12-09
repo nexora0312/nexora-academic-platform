@@ -3,6 +3,8 @@ import type { UserRole } from "../schemas/user.schema";
 export type User = {
   id: string;
   name?: string | null;
+  firstName: string;
+  lastName: string;
   email: string;
   isActive: boolean;
   role: {
@@ -16,6 +18,8 @@ export type User = {
 export type CreateUserInput = {
   email: string;
   password: string;
+  firstName: string;
+  lastName: string;
   roleName: UserRole;
   isActive: boolean;
 };

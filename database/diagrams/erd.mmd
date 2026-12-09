@@ -1,7 +1,9 @@
 erDiagram
   ROLE ||--o{ USER : assigns
+  DEPARTMENT ||--o{ COURSE : offers
+  DEPARTMENT ||--o{ STUDENT_PROFILE : enrolls
+  DEPARTMENT ||--o{ LECTURER_PROFILE : employs
   USER ||--o| STUDENT_PROFILE : has
   USER ||--o| LECTURER_PROFILE : has
   USER ||--o{ SESSION : creates
   USER ||--o{ PASSWORD_RESET_TOKEN : requests
-  DEPARTMENT ||--o{ COURSE : offers

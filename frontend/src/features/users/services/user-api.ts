@@ -15,6 +15,8 @@ import type {
 const userSchema = z.object({
   id: z.uuid(),
   name: z.string().nullable().optional(),
+  firstName: z.string(),
+  lastName: z.string(),
   email: z.email(),
   isActive: z.boolean(),
   role: z.object({

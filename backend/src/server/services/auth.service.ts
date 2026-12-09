@@ -20,16 +20,13 @@ export const authService = {
       account?.passwordHash ?? (await getDummyPasswordHash());
     const passwordMatches = await verifyPassword(input.password, passwordHash);
 
-    if (!account || !account.isActive || !passwordMatches) {
+    if (!account || account.status !== "ACTIVE" || !passwordMatches) {
       throw new AppError("Invalid email or password.", 401);
     }
 
     const expiresAt = createSessionExpiry();
     const session = await userRepository.createSession(account.id, expiresAt);
-    const name =
-      account.studentProfile?.displayName ??
-      account.lecturerProfile?.displayName ??
-      null;
+    const name = `${account.firstName} ${account.lastName}`.trim();
 
     return {
       sessionId: session.id,

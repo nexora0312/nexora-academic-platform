@@ -41,10 +41,10 @@ frontend/src/features/auth/
 
 The App Router page is a Server Component that mounts `UserManagement`, a focused Client Component
 for loading state, search, dialog flow, and mutations. `UserList` filters the API response locally
-by profile name or email, and `UserTable` displays status, role, creation date, and an edit action.
+by user name or email, and `UserTable` displays status, role, creation date, and an edit action.
 The API returns at most 100 recent records, so the summary cards are explicitly counts of the
-loaded results, not global database totals. The User model has no name column; the backend derives
-a display name from an existing student or lecturer profile when one is present.
+loaded results, not global database totals. The backend builds the displayed name from each user's
+first and last name.
 
 ### Validate form values
 
@@ -55,14 +55,17 @@ server, and the create schema enforces the example password length:
 export const createUserSchema = z.object({
   email: z.email().max(255).transform((email) => email.toLowerCase()),
   password: z.string().min(12).max(128),
+  firstName: z.string().trim().min(1).max(100),
+  lastName: z.string().trim().min(1).max(100),
   roleName: userRoleSchema,
   isActive: z.boolean(),
 });
 ```
 
 `UserForm` validates before calling its submit handler and shows field-level validation and API
-errors. The create fields are email, password, role, and active status; edit supports email, role,
-and active status. Name and password changes are not accepted by the existing update endpoint.
+errors. The create fields are email, password, first and last names, role, and active status; edit
+supports email, role, and active status. Name and password changes are not accepted by the existing
+update endpoint.
 `UserList` exposes loading, authentication-required, API error, empty, and populated states.
 
 ### Connect to the API

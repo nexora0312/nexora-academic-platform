@@ -16,10 +16,12 @@ All four endpoints require an unexpired session in the `campus360_session` cooki
 user with the `SUPER_ADMIN` or `ADMIN` role. Mutations additionally require a trusted `Origin`.
 The shared success/error envelopes are documented in [error handling](./error-handling.md).
 
-Create accepts `{ "email", "password", "roleName", "isActive" }`; the password is hashed server
-side. Patch accepts one or more of `{ "email", "roleName", "isActive" }`. Role names must be seeded
-values from `backend/prisma/seed.ts`. Non-super-administrators cannot create, edit, or assign
-administrator accounts. Password hashes are never returned.
+Create accepts `{ "email", "password", "firstName", "lastName", "roleName", "isActive" }`; names
+are required and the password is hashed server-side. Patch accepts one or more of
+`{ "email", "roleName", "isActive" }`. The `isActive` API field is stored as the user's
+`ACTIVE` / `INACTIVE` status. Role names must be seeded values from `backend/prisma/seed.ts`.
+Non-super-administrators cannot create, edit, or assign administrator accounts. Password hashes
+are never returned.
 
 DELETE is intentionally not exposed: the schema contains dependent user profiles and sessions,
 and an account retention/deletion policy has not been approved. Login/session issuance, password

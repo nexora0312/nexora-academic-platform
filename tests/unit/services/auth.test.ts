@@ -49,10 +49,10 @@ const account = {
   id: "user-1",
   email: "person@example.com",
   passwordHash: "stored-hash",
-  isActive: true,
+  firstName: "Campus",
+  lastName: "Admin",
+  status: "ACTIVE",
   role: { name: "ADMIN" },
-  studentProfile: null,
-  lecturerProfile: { displayName: "Campus Admin" },
 };
 
 beforeEach(() => {
@@ -114,6 +114,24 @@ describe("authentication service", () => {
     expect(createSession).not.toHaveBeenCalled();
   });
 
+  it("rejects inactive accounts even when their password is correct", async () => {
+    findUserForAuthentication.mockResolvedValue({
+      ...account,
+      status: "INACTIVE",
+    });
+
+    await expect(
+      authService.login({
+        email: "person@example.com",
+        password: "correct-password",
+      }),
+    ).rejects.toMatchObject({
+      message: "Invalid email or password.",
+      statusCode: 401,
+    });
+    expect(createSession).not.toHaveBeenCalled();
+  });
+
   it("uses a timing-equalized dummy hash for an unknown account", async () => {
     findUserForAuthentication.mockResolvedValue(null);
 
@@ -149,6 +167,8 @@ describe("authentication service", () => {
     findById.mockResolvedValue({
       id: "user-1",
       email: "person@example.com",
+      firstName: "Campus",
+      lastName: "Admin",
       isActive: true,
       name: "Campus Admin",
       role: { name: "ADMIN" },
