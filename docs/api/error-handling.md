@@ -21,8 +21,9 @@ type ApiError = {
 };
 ```
 
-The health handler returns the success shape on HTTP 200 and the error shape with HTTP 503 when
-its database query fails. See the [endpoint contract](./api-overview.md#implemented-endpoint).
+Health liveness returns HTTP 200 without accessing the database. Readiness returns the success
+shape on HTTP 200 and the error shape with HTTP 503 when its database query fails. See the
+[health-check contract](./api-overview.md#health-checks).
 
 `backend/src/server/errors/error-handler.ts` maps `AppError` to its `statusCode` and error list;
 other errors become a generic HTTP 500 response and log safe error-name metadata. User Management

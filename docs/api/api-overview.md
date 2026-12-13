@@ -3,9 +3,9 @@
 ## Status and architecture
 
 The API is a separate Next.js App Router application in `backend/`. Route Handlers live below
-`backend/src/app/api/`; the versioned API prefix is `/api/v1/`. The health endpoint and the User
-Management reference endpoints have Route Handlers. Other resource directories do not represent
-working endpoints.
+`backend/src/app/api/`; the versioned API prefix is `/api/v1/`. Health checks, Authentication, and
+the User Management reference endpoints have Route Handlers. Other resource directories do not
+represent working endpoints.
 
 The health handler queries Prisma directly. User Management demonstrates the route → validation →
 service → repository → Prisma flow. See the [backend architecture](../architecture/backend-architecture.md).
@@ -22,16 +22,20 @@ with `NEXT_PUBLIC_API_URL`; see [environment setup](../development/environment-s
 
 ## Implemented endpoint
 
-### `GET /api/v1/health`
+### Health checks
 
 | Item | Contract |
 |---|---|
-| Purpose | Check API availability and execute a read-only `SELECT 1` through Prisma |
+| `GET /api/v1/health/live` | Check that the API process is running; does not depend on the database |
+| `GET /api/v1/health/ready` | Check API availability and execute a read-only `SELECT 1` through Prisma |
+| `GET /api/v1/health` | Backward-compatible alias for the readiness check |
 | Authentication | Not required |
 | Query/path parameters | None |
 | Request body | None |
-| Success | HTTP 200; JSON success envelope with `data.status = "ok"` and an ISO timestamp |
-| Database failure | HTTP 503; JSON error envelope with message `Database unavailable` |
+| Liveness success | HTTP 200; JSON success envelope with `data.status = "ok"` and an ISO timestamp |
+| Readiness success | HTTP 200; JSON success envelope with `data.status = "ok"` and an ISO timestamp |
+| Readiness database failure | HTTP 503; JSON error envelope with message `Database unavailable` |
+| Caching | Responses include `Cache-Control: no-store` |
 
 Successful response:
 
@@ -59,8 +63,10 @@ Database-unavailable response:
 }
 ```
 
-The timestamp above is an example of the response shape, not a fixed value. The handler is
-implemented in [`route.ts`](../../backend/src/app/api/v1/health/route.ts).
+The timestamp above is an example of the response shape, not a fixed value. The readiness handler
+is implemented in [`route.ts`](../../backend/src/app/api/v1/health/route.ts), with dedicated
+[liveness](../../backend/src/app/api/v1/health/live/route.ts) and
+[readiness](../../backend/src/app/api/v1/health/ready/route.ts) handlers.
 
 ## User Management reference API
 
@@ -68,9 +74,13 @@ The implemented user endpoints and their authorization rules are documented in
 [`users.md`](./users.md). They use the service/repository architecture and require an existing
 authenticated session.
 
+## Authentication
+
+Login, logout, current-user, and current-permissions endpoints are documented in
+[`authentication.md`](./authentication.md).
+
 ## Planned APIs
 
-Authentication, departments, and courses have no API Route Handler implementations yet. Their
-URL details, request schemas, and response contracts are **To Be Confirmed**. See the
-[authentication](./authentication.md), [departments](./departments.md), and [courses](./courses.md)
-pages.
+Departments and courses have no API Route Handler implementations yet. Their URL details, request
+schemas, and response contracts are **To Be Confirmed**. See the
+[departments](./departments.md) and [courses](./courses.md) pages.
