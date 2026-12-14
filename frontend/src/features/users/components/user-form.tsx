@@ -22,7 +22,7 @@ type UserFormProps = {
 };
 
 const fieldClassName =
-  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-950 shadow-sm outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100";
+  "mt-1 w-full rounded-lg border border-[#ecd7d5] bg-white px-3 py-2.5 text-sm text-[#241917] shadow-sm outline-none transition focus:border-[#a65254] focus:ring-2 focus:ring-[#570005]/10";
 
 export function UserForm({ user, onSubmit }: UserFormProps) {
   const [email, setEmail] = useState(user?.email ?? "");
@@ -84,17 +84,17 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
   return (
     <form className="space-y-5" onSubmit={handleSubmit} noValidate>
       <div>
-        <h2 className="text-lg font-semibold text-slate-950">
+        <h2 className="text-lg font-semibold text-[#241917]">
           {user ? "Edit user" : "Add a user"}
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-[#58413f]">
           {user
             ? "Update the account email, role, or active status."
             : "Create an account with an initial password."}
         </p>
       </div>
 
-      <label className="block text-sm font-medium text-slate-800" htmlFor="user-email">
+      <label className="block text-sm font-medium text-[#58413f]" htmlFor="user-email">
         Email address
         <input
           aria-describedby={fieldErrors.email ? "user-email-error" : undefined}
@@ -117,7 +117,7 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
 
       {!user && (
         <>
-          <label className="block text-sm font-medium text-slate-800" htmlFor="user-first-name">
+          <label className="block text-sm font-medium text-[#58413f]" htmlFor="user-first-name">
             First name
             <input
               aria-describedby={fieldErrors.firstName ? "user-first-name-error" : undefined}
@@ -137,7 +137,7 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
             )}
           </label>
 
-          <label className="block text-sm font-medium text-slate-800" htmlFor="user-last-name">
+          <label className="block text-sm font-medium text-[#58413f]" htmlFor="user-last-name">
             Last name
             <input
               aria-describedby={fieldErrors.lastName ? "user-last-name-error" : undefined}
@@ -160,7 +160,7 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
       )}
 
       {!user && (
-        <label className="block text-sm font-medium text-slate-800" htmlFor="user-password">
+        <label className="block text-sm font-medium text-[#58413f]" htmlFor="user-password">
           Initial password
           <input
             aria-describedby={
@@ -184,14 +184,14 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
               {fieldErrors.password}
             </span>
           ) : (
-            <span className="mt-1 block text-xs font-normal text-slate-500" id="user-password-help">
+            <span className="mt-1 block text-xs font-normal text-[#947f79]" id="user-password-help">
               Use 12–128 characters. The backend hashes this password before storage.
             </span>
           )}
         </label>
       )}
 
-      <label className="block text-sm font-medium text-slate-800" htmlFor="user-role">
+      <label className="block text-sm font-medium text-[#58413f]" htmlFor="user-role">
         Role
         <select
           aria-describedby={fieldErrors.roleName ? "user-role-error" : undefined}
@@ -219,16 +219,16 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
         )}
       </label>
 
-      <label className="flex items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm text-slate-800">
+      <label className="flex items-start gap-3 rounded-lg border border-[#ecd7d5] p-3 text-sm text-[#58413f]">
         <input
           checked={isActive}
-          className="mt-0.5 size-4 accent-blue-700"
+          className="mt-0.5 size-4 accent-[#570005]"
           onChange={(event) => setIsActive(event.target.checked)}
           type="checkbox"
         />
         <span>
           <span className="block font-medium">Active account</span>
-          <span className="mt-0.5 block text-xs text-slate-500">
+          <span className="mt-0.5 block text-xs text-[#947f79]">
             Inactive accounts cannot start a session.
           </span>
         </span>
@@ -241,7 +241,7 @@ export function UserForm({ user, onSubmit }: UserFormProps) {
       )}
 
       <button
-        className="w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-lg bg-[#570005] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#7a1214] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#570005] disabled:cursor-not-allowed disabled:opacity-60"
         disabled={isSaving}
         type="submit"
       >

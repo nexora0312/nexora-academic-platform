@@ -45,7 +45,7 @@ export function UserDialog({
   return (
     <dialog
       aria-labelledby="user-dialog-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-0 text-slate-950 shadow-2xl backdrop:bg-slate-950/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl bg-white p-0 text-[#241917] shadow-2xl backdrop:bg-[#241917]/40"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           dialogRef.current?.close();
@@ -54,18 +54,18 @@ export function UserDialog({
       onClose={onClose}
       ref={dialogRef}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
+      <div className="flex items-start justify-between gap-4 border-b border-[#f1e4e2] px-6 py-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#8e6d13]">
             User management
           </p>
-          <h2 className="mt-1 text-sm font-semibold text-slate-900" id="user-dialog-title">
+          <h2 className="mt-1 text-sm font-semibold text-[#241917]" id="user-dialog-title">
             {mode === "edit" ? "Edit user account" : "Add a user account"}
           </h2>
         </div>
         <button
           aria-label="Close dialog"
-          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          className="rounded-lg p-2 text-[#806d69] hover:bg-[#fff0ef] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#570005]"
           onClick={() => dialogRef.current?.close()}
           type="button"
         >
@@ -74,7 +74,7 @@ export function UserDialog({
       </div>
       <div className="px-6 py-5">
         {mode === "edit" && isLoadingUser ? (
-          <p className="py-8 text-center text-sm text-slate-600" role="status">
+          <p className="py-8 text-center text-sm text-[#806d69]" role="status">
             Loading user details...
           </p>
         ) : mode === "edit" && loadError ? (
@@ -83,7 +83,7 @@ export function UserDialog({
               {loadError}
             </p>
             <button
-              className="mt-4 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50"
+              className="mt-4 rounded-lg border border-[#ecd7d5] px-4 py-2 text-sm font-medium hover:bg-[#fff8f7]"
               onClick={onRetryLoad}
               type="button"
             >
