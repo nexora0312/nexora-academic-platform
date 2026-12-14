@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* ATI Nawalapitiya LMS - Maroon & Gold Palette */
+  --primary: #570005;
+  --on-primary: #ffffff;
+  --primary-container: #7a1214;
+  --on-primary-container: #ffedeb;
+  --accent: #d9a404;
+  --accent-soft: #ffefd4;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Surfaces & Ink */
+  --background: #fff8f7;
+  --surface: #fff8f7;
+  --surface-low: #fff0ef;
+  --surface-container: #ffe9e7;
+  --foreground: #241917;
+  --on-surface: #241917;
+  --on-surface-variant: #58413f;
+  --error: #ba1a1a;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Shadcn UI Mappings */
+  --card: #ffffff;
+  --card-foreground: #241917;
+  --popover: #ffffff;
+  --popover-foreground: #241917;
+  --primary-foreground: #ffffff;
+  --secondary: #fff0ef;
+  --secondary-foreground: #570005;
+  --muted: #ffe9e7;
+  --muted-foreground: #58413f;
+  --accent-foreground: #241917;
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
+  --border: #ecd7d5;
+  --input: #ecd7d5;
+  --ring: #570005;
+  --radius: 0.75rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--surface);
+  color: var(--on-surface);
+  font-feature-settings: "rlig" 1, "calt" 1;
 }

@@ -23,7 +23,7 @@ export default function Home() {
 async function AuthenticatedHome(): Promise<ReactNode> {
   const user = await requireServerAuthUser();
   if (isAdminRole(user.role)) {
-    redirect("/admin/users");
+    redirect("/admin");
   }
   redirect("/student");
 }

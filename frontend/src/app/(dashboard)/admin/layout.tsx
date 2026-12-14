@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { AdminDashboardShell } from "../../../components/dashboard/admin-dashboard-shell";
 import { AuthStateHydrator } from "../../../features/auth/components/auth-state-hydrator";
 import { requireAdminUser } from "../../../features/auth/services/authorization";
 
@@ -23,5 +24,9 @@ export default function AdminLayout({
 
 async function AdminAccess({ children }: { children: ReactNode }) {
   const user = await requireAdminUser();
-  return <AuthStateHydrator user={user}>{children}</AuthStateHydrator>;
+  return (
+    <AuthStateHydrator user={user}>
+      <AdminDashboardShell>{children}</AdminDashboardShell>
+    </AuthStateHydrator>
+  );
 }
