@@ -29,7 +29,7 @@ export function AdminProfile() {
       </header>
 
       <section className="overflow-hidden rounded-2xl border border-[#ecd7d5] bg-white">
-        <div className="flex flex-col gap-4 border-b border-[#f1e4e2] bg-gradient-to-r from-[#fff8f7] to-[#ffefd4]/50 px-6 py-6 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-4 border-b border-[#f1e4e2] bg-linear-to-r from-[#fff8f7] to-[#ffefd4]/50 px-6 py-6 sm:flex-row sm:items-center">
           <span className="flex size-16 items-center justify-center rounded-full border-2 border-[#d9a404] bg-[#570005] text-white">
             <UserRound aria-hidden="true" className="size-7" />
           </span>

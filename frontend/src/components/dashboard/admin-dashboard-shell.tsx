@@ -95,7 +95,7 @@ export function AdminDashboardShell({ children }: { children: ReactNode }) {
                 key={href}
                 onClick={() => setMobileOpen(false)}
               >
-                <Icon aria-hidden="true" className="size-[18px]" />
+                <Icon aria-hidden="true" className="size-4.5" />
                 {label}
                 {active && <span className="ml-auto size-1.5 rounded-full bg-[#d9a404]" />}
               </Link>
@@ -117,7 +117,7 @@ export function AdminDashboardShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#ecd7d5] bg-white/95 px-4 backdrop-blur sm:px-7 lg:px-9">
+        <header className="sticky top-0 z-20 flex h-17 items-center justify-between border-b border-[#ecd7d5] bg-white/95 px-4 backdrop-blur sm:px-7 lg:px-9">
           <div className="flex items-center gap-3">
             <button
               aria-expanded={mobileOpen}
@@ -155,7 +155,7 @@ export function AdminDashboardShell({ children }: { children: ReactNode }) {
             <ChevronDown aria-hidden="true" className="hidden size-4 text-[#947f79] sm:block" />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-7 sm:py-9 lg:px-10 lg:py-10">
+        <main className="mx-auto w-full max-w-360 px-4 py-7 sm:px-7 sm:py-9 lg:px-10 lg:py-10">
           {children}
         </main>
       </div>

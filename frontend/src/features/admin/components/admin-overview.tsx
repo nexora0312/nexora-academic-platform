@@ -97,7 +97,7 @@ export function AdminOverview() {
                 </p>
               </div>
               <span className={`flex size-11 items-center justify-center rounded-xl ${tint}`}>
-                <Icon aria-hidden="true" className="size-[21px]" />
+                <Icon aria-hidden="true" className="size-5.25" />
               </span>
             </div>
             <div className="mt-5 flex items-center justify-between gap-2">
@@ -173,7 +173,7 @@ export function AdminOverview() {
                 key={label}
               >
                 <span className="flex size-9 items-center justify-center rounded-lg bg-[#fff0ef] text-[#7a1214] group-hover:bg-[#ffefd4]">
-                  <Icon aria-hidden="true" className="size-[18px]" />
+                  <Icon aria-hidden="true" className="size-4.5" />
                 </span>
                 <span className="mt-4 flex items-center justify-between gap-1 text-xs font-semibold text-[#58413f] group-hover:text-[#570005]">
                   {label}

@@ -239,7 +239,7 @@ export function EntityManagement({ entity }: { entity: AdminEntity }) {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
+            <table className="w-full min-w-190 text-left text-sm">
               <thead className="bg-[#fffdfc] text-[11px] font-semibold uppercase tracking-wide text-[#947f79]">
                 <tr>
                   <th className="px-6 py-3.5">Name</th>
@@ -347,7 +347,7 @@ export function EntityManagement({ entity }: { entity: AdminEntity }) {
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-[#947f79]">
                       {field.label}
                     </p>
-                    <p className="mt-1.5 break-words text-sm font-medium text-[#332724]">
+                    <p className="mt-1.5 wrap-break-word text-sm font-medium text-[#332724]">
                       {selectedRecord[field.key] || "—"}
                     </p>
                   </div>
