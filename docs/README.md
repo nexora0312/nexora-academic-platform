@@ -12,3 +12,11 @@ approved-but-unimplemented design decisions are labeled rather than presented as
 | Security | [Security documentation](./security/README.md) |
 | Approved assumptions and open decisions | [Assumptions](./assumptions.md) |
 
+## Student portal
+
+The authenticated student dashboard is available at `/student`, with screens for
+the student profile, enrolled courses, upcoming classes, learning materials,
+attendance, and notifications. It currently uses mock data from
+`frontend/src/features/student-dashboard/student-dashboard-data.ts`; a typed
+integration point is ready for the `/students/me/dashboard` API.
+
