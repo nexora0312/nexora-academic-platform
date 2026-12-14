@@ -2,14 +2,15 @@
 
 ## Authority and current status
 
-Prisma migrations are the authoritative schema-change mechanism. At documentation time,
-`backend/prisma/migrations/` contains no migration files. The existing schema is documented in
+Prisma migrations are the authoritative schema-change mechanism. The checked-in migration
+history contains the original schema and a follow-up migration for the Campus360 six-table
+foundation. The current schema is documented in
 [`backend/prisma/schema.prisma`](../../backend/prisma/schema.prisma); SQL files under
-`database/sql/` are reference/operational material, not migration history.
+`database/sql/` are reference/verification material, not migration history.
 
-The migration baseline for any pre-existing database is **To Be Confirmed**. Do not run a
-first-time migration against a populated database until its current schema and migration
-baseline have been reviewed. Do not use `prisma migrate reset` or `db push` as a substitute.
+The migration intentionally does not reset or replace the database. Confirm that any existing
+database is baselined to the initial migration before deploying the follow-up migration. Do not
+run `prisma migrate reset` or `db push` as a substitute.
 
 ## Developer workflow
 

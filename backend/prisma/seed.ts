@@ -5,12 +5,12 @@ const prisma = new PrismaClient();
 async function main() {
   await prisma.role.createMany({
     data: [
-      { name: "SUPER_ADMIN" },
-      { name: "ADMIN" },
-      { name: "HOD" },
-      { name: "LECTURER" },
-      { name: "ACADEMIC_OFFICER" },
-      { name: "STUDENT" },
+      { name: "SUPER_ADMIN", description: "System super administrator" },
+      { name: "ADMIN", description: "Campus administrator" },
+      { name: "HOD", description: "Head of Department" },
+      { name: "LECTURER", description: "Academic lecturer" },
+      { name: "ACADEMIC_OFFICER", description: "Academic officer" },
+      { name: "STUDENT", description: "Campus student" },
     ],
     skipDuplicates: true,
   });

@@ -1,10 +1,9 @@
 # Backend reference: User Management and Authentication
 
 The User Management and Authentication APIs demonstrate the backend's Route Handler → validator →
-service → repository → Prisma flow. The existing Prisma `User`, `Role`, `Session`,
-`StudentProfile`, and
-`LecturerProfile` models are reused without schema or migration changes. Password hashes are
-excluded from every repository result.
+service → repository → Prisma flow. The Prisma `User`, `Role`, `Session`, `StudentProfile`, and
+`LecturerProfile` models are backed by checked-in migrations. Password hashes are excluded from
+every public repository result.
 
 ## File organization
 
@@ -50,19 +49,19 @@ role of their own account.
 ### Repository and Prisma
 
 The repository is the only layer in this feature that performs Prisma queries. It selects public
-user fields, role data, and the optional related profile display names. Its response mapper exposes
-the selected profile name as a nullable `name`, without exposing profile internals:
+user fields and role data. Its response mapper exposes a name built from the user's first and last
+names and maps the database status to the API's boolean `isActive` field:
 
 ```ts
 const userSelect = {
   id: true,
   email: true,
-  isActive: true,
+  firstName: true,
+  lastName: true,
+  status: true,
   role: { select: { id: true, name: true } },
   createdAt: true,
   updatedAt: true,
-  studentProfile: { select: { displayName: true } },
-  lecturerProfile: { select: { displayName: true } },
 } as const satisfies Prisma.UserSelect;
 ```
 
@@ -85,9 +84,8 @@ the 100 newest records; the frontend searches within that response.
 
 ## Authentication and scope
 
-The handlers validate the `campus360_session` cookie against an unexpired Prisma `Session` and an
-active user. The authentication API is implemented using the existing schema; no migration is
-required.
+The handlers validate the `campus360_session` cookie against an unexpired Prisma `Session` and a
+user whose status is `ACTIVE`.
 
 There is deliberately no DELETE route. The schema has dependent profiles, sessions, and password
 reset tokens, and the project has no approved account-deletion/retention policy. The role list is
@@ -99,7 +97,7 @@ the seeded list in `backend/prisma/seed.ts`; seed those roles before creating ac
 |---|---|---|---|
 | POST | `/api/v1/auth/login` | Public, trusted Origin required | Validate credentials, verify the existing scrypt hash, create an eight-hour session, and set the session cookie |
 | POST | `/api/v1/auth/logout` | Trusted Origin required | Invalidate the matching session if present and clear the cookie |
-| GET | `/api/v1/auth/me` | Valid session required | Return the authenticated user's public id, email, optional profile name, and role |
+| GET | `/api/v1/auth/me` | Valid session required | Return the authenticated user's public id, email, name, and role |
 
 `auth.schema.ts` validates login data and UUID session identifiers with Zod. Route Handlers enforce
 the Origin policy and shared error envelope; `auth.service.ts` owns credential verification and
@@ -127,11 +125,10 @@ localStorage.
 
 ## Name and password fields
 
-`User` stores email, password hash, status, role, and timestamps; it has no name field. When an
-account has a student or lecturer profile, the repository derives a display name from that profile.
-Other roles have no name in the current schema. User creation accepts email, password, role, and
-active status. The existing PATCH schema supports email, role, and active status, not name or
-password changes. These limits are reflected in the frontend form.
+`User` stores email, password hash, first and last names, status, role, and timestamps. User
+creation accepts both names along with email, password, role, and active status. The existing PATCH
+schema supports email, role, and active status, not name or password changes. These limits are
+reflected in the frontend form.
 
 ## Run and test
 

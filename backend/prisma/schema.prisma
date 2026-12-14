@@ -8,11 +8,11 @@ datasource db {
 }
 
 model Role {
-  id        String   @id @default(uuid()) @db.Char(36)
-  name      String   @unique @db.VarChar(50)
-  users     User[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String   @id @default(uuid()) @db.Char(36)
+  name        String   @unique(map: "roles_name_key") @db.VarChar(50)
+  description String?  @db.VarChar(255)
+  users       User[]
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(0)
 
   @@map("roles")
 }
@@ -20,66 +20,88 @@ model Role {
 model User {
   id                   String               @id @default(uuid()) @db.Char(36)
   email                String               @unique @db.VarChar(255)
-  passwordHash         String               @db.VarChar(255)
-  isActive             Boolean              @default(true)
-  roleId               String               @db.Char(36)
-  role                 Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  passwordHash         String               @map("password_hash") @db.VarChar(255)
+  firstName            String               @map("first_name") @db.VarChar(100)
+  lastName             String               @map("last_name") @db.VarChar(100)
+  status               String               @default("ACTIVE") @db.VarChar(20)
+  roleId               String               @map("role_id") @db.Char(36)
+  role                 Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict, map: "fk_users_role")
   studentProfile       StudentProfile?
   lecturerProfile      LecturerProfile?
   sessions             Session[]
   passwordResetTokens  PasswordResetToken[]
-  createdAt            DateTime             @default(now())
-  updatedAt            DateTime             @updatedAt
+  createdAt            DateTime             @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt            DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
-  @@index([roleId])
+  @@index([roleId], map: "idx_users_role_id")
+  @@index([status], map: "idx_users_status")
+  @@index([lastName, firstName], map: "idx_users_name")
   @@map("users")
 }
 
 model Department {
-  id        String   @id @default(uuid()) @db.Char(36)
-  code      String   @unique @db.VarChar(20)
-  name      String   @db.VarChar(255)
-  courses   Course[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id               String            @id @default(uuid()) @db.Char(36)
+  departmentCode   String            @unique(map: "departments_department_code_key") @map("department_code") @db.VarChar(20)
+  departmentName   String            @map("department_name") @db.VarChar(150)
+  description      String?           @db.Text
+  status           String            @default("ACTIVE") @db.VarChar(20)
+  courses          Course[]
+  studentProfiles  StudentProfile[]
+  lecturerProfiles LecturerProfile[]
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt        DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
+  @@index([status], map: "idx_departments_status")
   @@map("departments")
 }
 
 model Course {
   id           String     @id @default(uuid()) @db.Char(36)
-  code         String     @unique @db.VarChar(20)
-  title        String     @db.VarChar(255)
-  departmentId String     @db.Char(36)
-  department   Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  code         String     @unique(map: "courses_course_code_key") @map("course_code") @db.VarChar(30)
+  title        String     @map("course_name") @db.VarChar(200)
+  description  String?    @db.Text
+  status       String     @default("ACTIVE") @db.VarChar(20)
+  departmentId String     @map("department_id") @db.Char(36)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Restrict, map: "fk_courses_department")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
-  @@index([departmentId])
+  @@index([departmentId], map: "idx_courses_department_id")
+  @@index([status], map: "idx_courses_status")
   @@map("courses")
 }
 
 model StudentProfile {
-  id           String   @id @default(uuid()) @db.Char(36)
-  userId       String   @unique @db.Char(36)
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  studentCode  String   @unique @db.VarChar(50)
-  displayName  String   @db.VarChar(255)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String     @id @default(uuid()) @db.Char(36)
+  userId         String     @unique(map: "student_profiles_user_id_key") @map("user_id") @db.Char(36)
+  user           User       @relation(fields: [userId], references: [id], onDelete: Restrict, map: "fk_student_user")
+  studentId      String     @unique(map: "student_profiles_student_id_key") @map("student_id") @db.VarChar(50)
+  departmentId   String     @map("department_id") @db.Char(36)
+  department     Department @relation(fields: [departmentId], references: [id], onDelete: Restrict, map: "fk_student_department")
+  enrollmentDate DateTime?  @map("enrollment_date") @db.Date
+  status         String     @default("ACTIVE") @db.VarChar(20)
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt      DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
+  @@index([departmentId], map: "idx_student_department_id")
+  @@index([status], map: "idx_student_status")
   @@map("student_profiles")
 }
 
 model LecturerProfile {
-  id           String   @id @default(uuid()) @db.Char(36)
-  userId       String   @unique @db.Char(36)
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  employeeCode String   @unique @db.VarChar(50)
-  displayName  String   @db.VarChar(255)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id           String     @id @default(uuid()) @db.Char(36)
+  userId       String     @unique(map: "lecturer_profiles_user_id_key") @map("user_id") @db.Char(36)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Restrict, map: "fk_lecturer_user")
+  employeeId   String     @unique(map: "lecturer_profiles_employee_id_key") @map("employee_id") @db.VarChar(50)
+  departmentId String     @map("department_id") @db.Char(36)
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Restrict, map: "fk_lecturer_department")
+  designation  String?    @db.VarChar(100)
+  status       String     @default("ACTIVE") @db.VarChar(20)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt    DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
+  @@index([departmentId], map: "idx_lecturer_department_id")
+  @@index([status], map: "idx_lecturer_status")
   @@map("lecturer_profiles")
 }
 

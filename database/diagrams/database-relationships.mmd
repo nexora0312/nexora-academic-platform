@@ -1,7 +1,9 @@
 flowchart LR
   Role -->|1:N| User
+  Department -->|1:N| Course
+  Department -->|1:N| StudentProfile
+  Department -->|1:N| LecturerProfile
   User -->|1:0..1| StudentProfile
   User -->|1:0..1| LecturerProfile
   User -->|1:N| Session
   User -->|1:N| PasswordResetToken
-  Department -->|1:N| Course

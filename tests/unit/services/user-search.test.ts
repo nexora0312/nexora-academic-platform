@@ -6,6 +6,8 @@ const users: User[] = [
   {
     id: "user-1",
     name: "Alex Student",
+    firstName: "Alex",
+    lastName: "Student",
     email: "alex@example.com",
     isActive: true,
     role: { id: "role-1", name: "STUDENT" },
@@ -15,6 +17,8 @@ const users: User[] = [
   {
     id: "user-2",
     name: null,
+    firstName: "",
+    lastName: "",
     email: "admin@example.com",
     isActive: true,
     role: { id: "role-2", name: "ADMIN" },
