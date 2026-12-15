@@ -9,11 +9,3 @@ export async function requireAdminUser() {
   }
   return user;
 }
-
-export async function requireLecturerUser() {
-  const user = await requireServerAuthUser();
-  if (user.role !== "LECTURER") {
-    redirect("/?access=denied");
-  }
-  return user;
-}
