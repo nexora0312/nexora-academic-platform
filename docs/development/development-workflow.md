@@ -5,6 +5,7 @@ Run commands from the repository root unless noted.
 ## Start and build
 
 ```bash
+npm run dev
 npm run dev:frontend
 npm run dev:backend
 npm run build
@@ -12,8 +13,9 @@ npm run start
 npm run start:backend
 ```
 
-Development uses ports 3000 and 3001. Production `start` commands use the standalone build
-outputs, so run `npm run build` first.
+`npm run dev` starts both workspaces in parallel; the workspace-specific commands can be run
+separately when needed. Development uses ports 3000 and 3001. Production `start` commands use
+the standalone build outputs, so run `npm run build` first.
 
 ## Prisma
 

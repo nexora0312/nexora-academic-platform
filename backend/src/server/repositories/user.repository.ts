@@ -112,6 +112,12 @@ export const userRepository = {
     return prisma.session.deleteMany({ where: { id: sessionId } });
   },
 
+  deleteExpiredSessions(now = new Date()) {
+    return prisma.session.deleteMany({
+      where: { expiresAt: { lte: now } },
+    });
+  },
+
   async create(input: CreateUserInput, roleId: string, passwordHash: string) {
     const user = await prisma.user.create({
       data: {

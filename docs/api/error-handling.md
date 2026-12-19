@@ -15,9 +15,8 @@ type ApiSuccess<T, M> = {
 type ApiError = {
   success: false;
   message: string;
-  data: null;
   errors: unknown[];
-  meta: unknown;
+  meta: ApiMeta | null;
 };
 ```
 

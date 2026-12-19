@@ -2,8 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { login } = vi.hoisted(() => ({ login: vi.fn() }));
 
-vi.mock("../../../backend/src/server/services/auth.service", () => ({
+vi.mock("@/server/services/auth.service", () => ({
   authService: { login },
+}));
+
+vi.mock("@/server/middleware/authenticate", () => ({
+  authenticateRequest: vi.fn(),
 }));
 
 import { POST as loginRoute } from "../../../backend/src/app/api/v1/auth/login/route";

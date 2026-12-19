@@ -3,7 +3,7 @@ import { successResponse } from "@/lib/api-response";
 import { AppError } from "@/server/errors/app-error";
 import { handleApiError } from "@/server/errors/error-handler";
 import {
-  assertTrustedOrigin,
+  assertTrustedMutation,
   requireUser,
 } from "@/server/middleware/authorize";
 import { userService } from "@/server/services/user.service";
@@ -47,7 +47,7 @@ export async function GET(request: Request, context: UserRouteContext) {
 
 export async function PATCH(request: Request, context: UserRouteContext) {
   try {
-    assertTrustedOrigin(request);
+    assertTrustedMutation(request);
     const actor = await requireUser(request, USER_MANAGEMENT_ROLES);
     const id = await readUserId(context);
     const parsed = updateUserSchema.safeParse(await readJsonBody(request));

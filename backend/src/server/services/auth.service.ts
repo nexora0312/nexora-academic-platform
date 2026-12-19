@@ -15,6 +15,7 @@ function getDummyPasswordHash(): Promise<string> {
 
 export const authService = {
   async login(input: LoginInput) {
+    await userRepository.deleteExpiredSessions();
     const account = await userRepository.findUserForAuthentication(input.email);
     const passwordHash =
       account?.passwordHash ?? (await getDummyPasswordHash());

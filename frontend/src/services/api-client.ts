@@ -26,6 +26,20 @@ export async function apiRequest<T>(
   if (typeof init?.body === "string" && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
+  if (
+    init?.method &&
+    init.method !== "GET" &&
+    typeof document !== "undefined"
+  ) {
+    const csrfCookie = document.cookie
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith("campus360_csrf="));
+    const csrfToken = csrfCookie?.slice("campus360_csrf=".length);
+    if (csrfToken && !headers.has("X-CSRF-Token")) {
+      headers.set("X-CSRF-Token", csrfToken);
+    }
+  }
 
   const response = await fetch(url, {
     ...init,

@@ -4,6 +4,7 @@ const sessionId = "2c7d07c5-1966-4f10-a6d5-51cfe0c5d6a4";
 const {
   authenticateRequest,
   createSession,
+  deleteExpiredSessions,
   deleteSession,
   findById,
   findUserForAuthentication,
@@ -12,6 +13,7 @@ const {
 } = vi.hoisted(() => ({
   authenticateRequest: vi.fn(),
   createSession: vi.fn(),
+  deleteExpiredSessions: vi.fn(),
   deleteSession: vi.fn(),
   findById: vi.fn(),
   findUserForAuthentication: vi.fn(),
@@ -22,6 +24,7 @@ const {
 vi.mock("../../../backend/src/server/repositories/user.repository", () => ({
   userRepository: {
     createSession,
+    deleteExpiredSessions,
     deleteSession,
     findById,
     findUserForAuthentication,
@@ -68,6 +71,7 @@ beforeEach(() => {
     expiresAt: new Date("2026-04-04T20:00:00.000Z"),
   });
   deleteSession.mockResolvedValue({ count: 1 });
+  deleteExpiredSessions.mockResolvedValue({ count: 0 });
 });
 
 afterEach(() => {

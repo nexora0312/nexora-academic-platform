@@ -35,13 +35,13 @@ The current repository has no checked-in Prisma migration files. Review
 [migration status and safety](../database/migrations.md) before attempting to initialize or
 baseline a database.
 
-Run each app in its own terminal:
+Run both applications in parallel from the repository root:
 
-```bash
-npm run dev:backend
-npm run dev:frontend
+```powershell
+npm run dev
 ```
 
-The backend listens on port 3001 and the frontend on port 3000. The backend health endpoint is
+The frontend listens on port 3000 and the backend on port 3001. You can also run `npm run
+dev:backend` and `npm run dev:frontend` in separate terminals. The backend health endpoint is
 `http://localhost:3001/api/v1/health`. For the complete command list, see
 [development workflow](./development-workflow.md).

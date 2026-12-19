@@ -12,11 +12,11 @@ describe("API response helpers", () => {
   });
 
   it("creates an error response", () => {
-    expect(errorResponse("Invalid request", ["email"])).toMatchObject({
+    expect(errorResponse("Invalid request", ["email"])).toEqual({
       success: false,
       message: "Invalid request",
-      data: null,
       errors: ["email"],
+      meta: null,
     });
   });
 });

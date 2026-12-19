@@ -1,4 +1,5 @@
 import { AppError } from "@/server/errors/app-error";
+import { CSRF_COOKIE_NAME } from "@/lib/constants";
 import { authenticateRequest } from "@/server/middleware/authenticate";
 
 export function authorizeRole(userRole: string, allowedRoles: readonly string[]): boolean {
@@ -30,5 +31,21 @@ export function assertTrustedOrigin(request: Request) {
   ).origin;
   if (origin !== trustedOrigin) {
     throw new AppError("This request origin is not allowed.", 403);
+  }
+}
+
+export function assertTrustedMutation(request: Request) {
+  assertTrustedOrigin(request);
+
+  const csrfCookie = request.headers
+    .get("cookie")
+    ?.split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(`${CSRF_COOKIE_NAME}=`))
+    ?.slice(CSRF_COOKIE_NAME.length + 1);
+  const csrfHeader = request.headers.get("x-csrf-token");
+
+  if (!csrfCookie || !csrfHeader || csrfCookie !== csrfHeader) {
+    throw new AppError("A valid CSRF token is required.", 403);
   }
 }
