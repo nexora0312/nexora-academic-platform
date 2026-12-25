@@ -1,0 +1,26 @@
+meta {
+  name: Create Course
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/courses
+  body: json
+  auth: none
+}
+
+headers {
+  Origin: {{frontendUrl}}
+  X-CSRF-Token: {{csrfToken}}
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "departmentId": "{{departmentId}}",
+    "courseCode": "HNDIT",
+    "courseName": "Higher National Diploma in Information Technology",
+    "description": "Information Technology Diploma Programme"
+  }
+}

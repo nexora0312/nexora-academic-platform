@@ -9,13 +9,14 @@ export function authorizeRole(userRole: string, allowedRoles: readonly string[])
 export async function requireUser(
   request: Request,
   allowedRoles: readonly string[],
+  permissionMessage = "You do not have permission to manage users.",
 ) {
   const authentication = await authenticateRequest(request);
   if (!authentication.authenticated) {
     throw new AppError(authentication.message, 401);
   }
   if (!authorizeRole(authentication.role, allowedRoles)) {
-    throw new AppError("You do not have permission to manage users.", 403);
+    throw new AppError(permissionMessage, 403);
   }
   return { id: authentication.userId, role: authentication.role };
 }

@@ -1,0 +1,121 @@
+LMSSMS 29 - Department and Course Management Implementation
+Date: 2026-12-23
+
+1. Objective
+Implemented campus department and course management foundations using Next.js Route Handlers,
+Zod validation, Prisma repositories, and server-side authorization.
+
+2. Department API endpoints
+- GET /api/v1/departments
+- GET /api/v1/departments/:id
+- POST /api/v1/departments
+- PATCH /api/v1/departments/:id
+- PATCH /api/v1/departments/:id/status
+
+Department collection responses support page, limit, search, and status query parameters.
+Department codes and names are validated. Duplicate department codes are rejected with HTTP 409.
+New departments are created with ACTIVE status.
+
+3. Course API endpoints
+- GET /api/v1/courses
+- GET /api/v1/courses/:id
+- POST /api/v1/courses
+- PATCH /api/v1/courses/:id
+- PATCH /api/v1/courses/:id/status
+
+Course collection responses support page, limit, search, status, and departmentId query parameters.
+Course codes and names are validated. Department IDs must be valid UUIDs, referenced departments
+must exist, and duplicate course codes are rejected with HTTP 409.
+
+4. Added backend files
+- backend/src/server/validators/academic.schema.ts
+  Zod schemas for create/update/status/list operations and UUID validation.
+
+- backend/src/server/repositories/academic.repository.ts
+  Prisma operations for departments and courses, including list/search/pagination, relationship
+  details, create, update, and status updates.
+
+- backend/src/server/services/academic.service.ts
+  Business rules for duplicate codes, department existence, missing records, and unique constraint
+  handling.
+
+- backend/src/app/api/v1/departments/route.ts
+  Department list and create Route Handlers.
+
+- backend/src/app/api/v1/departments/[id]/route.ts
+  Department detail and update Route Handlers.
+
+- backend/src/app/api/v1/departments/[id]/status/route.ts
+  Department status update Route Handler.
+
+- backend/src/app/api/v1/courses/route.ts
+  Course list and create Route Handlers.
+
+- backend/src/app/api/v1/courses/[id]/route.ts
+  Course detail and update Route Handlers.
+
+- backend/src/app/api/v1/courses/[id]/status/route.ts
+  Course status update Route Handler.
+
+5. Authorization
+- Only SUPER_ADMIN and ADMIN roles can create or modify departments and courses.
+- HOD and the remaining roles can access academic structure only through read endpoints.
+- Mutation requests require a trusted origin and matching CSRF cookie/header.
+- Authorization is enforced in server-side Route Handlers.
+- backend/src/server/middleware/authorize.ts supports resource-specific permission messages.
+- backend/src/server/auth/permissions.ts includes academic structure read/manage permissions.
+
+6. Validation behavior
+- Department code is required and limited to 20 characters.
+- Department name is required and limited to 150 characters.
+- Course code is required and limited to 30 characters.
+- Course name is required and limited to 200 characters.
+- Department and course IDs must be valid UUIDs.
+- Department and course status values must be ACTIVE or INACTIVE.
+- Update payloads must contain at least one supported field.
+- Strict Zod schemas reject unsupported request fields.
+- Malformed JSON bodies return HTTP 400.
+
+7. Prisma and database behavior
+- Department and course CRUD operations use Prisma.
+- Course records retain their department relationship.
+- Department and course list operations are ordered by name/code as appropriate.
+- Database responses are mapped to API field names for courseCode and courseName.
+- Duplicate keys are handled as HTTP 409 conflict responses.
+- Missing records return HTTP 404.
+- Invalid department references return HTTP 404.
+
+8. Documentation updates
+- docs/api/departments.md
+  Department endpoints, create/update/status payloads, filters, and access rules.
+
+- docs/api/courses.md
+  Course endpoints, create/update/status payloads, filters, and access rules.
+
+- docs/api/bruno/bruno.json
+  Bruno collection configuration.
+
+- docs/api/bruno/departments-create.bru
+  Department create API request.
+
+- docs/api/bruno/courses-create.bru
+  Course create API request.
+
+9. SQL verification updates
+- database/sql/03_verification_queries.sql now includes department and course list queries,
+  detail queries, duplicate-code checks, create queries, update queries, department-course
+  relationship queries, and course-count-by-department queries.
+
+10. Tests added
+- tests/unit/services/academic-schema.test.ts
+  Department/course create/update/status schema tests.
+
+- tests/unit/services/academic-routes.test.ts
+  Invalid department and course payload tests, successful department creation, and HOD mutation
+  authorization coverage.
+
+11. Verification results
+- Backend TypeScript typecheck passed.
+- Academic route and schema test suite passed.
+- 2 test files passed.
+- 7 academic tests passed.
