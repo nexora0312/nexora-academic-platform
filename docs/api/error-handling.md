@@ -28,6 +28,21 @@ shape on HTTP 200 and the error shape with HTTP 503 when its database query fail
 other errors become a generic HTTP 500 response and log safe error-name metadata. User Management
 Route Handlers call this helper; it is not a globally applied error boundary.
 
+Reusable validation and application errors are provided in:
+
+- `backend/src/server/validators/validation.ts` - Zod body, query, params, UUID,
+  email, and pagination helpers.
+- `backend/src/server/errors/app-error.ts` - bad request, unauthenticated,
+  forbidden, not-found, conflict, validation, rate-limit, and service-unavailable
+  error classes.
+- `backend/src/server/errors/error-handler.ts` - centralized HTTP mapping,
+  Prisma duplicate/foreign-key/service-availability mapping, and safe unexpected
+  error logging.
+
+Schema validation returns HTTP 422 with one or more field errors. Malformed JSON
+returns HTTP 400. Duplicate Prisma records return HTTP 409, foreign-key failures
+return HTTP 422, and database connection failures return HTTP 503.
+
 ## Endpoint guidance
 
 Use the shared envelope for future JSON endpoints. Return an appropriate HTTP status as well as

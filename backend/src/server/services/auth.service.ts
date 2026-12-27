@@ -3,7 +3,7 @@ import { authenticateRequest } from "@/server/middleware/authenticate";
 import { userRepository } from "@/server/repositories/user.repository";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
 import { createSessionExpiry, readSessionId } from "@/server/auth/session";
-import { AppError } from "@/server/errors/app-error";
+import { UnauthenticatedError } from "@/server/errors/app-error";
 import type { LoginInput } from "@/server/validators/auth.schema";
 
 let dummyPasswordHash: Promise<string> | undefined;
@@ -22,7 +22,7 @@ export const authService = {
     const passwordMatches = await verifyPassword(input.password, passwordHash);
 
     if (!account || account.status !== "ACTIVE" || !passwordMatches) {
-      throw new AppError("Invalid email or password.", 401);
+      throw new UnauthenticatedError("Invalid email or password.");
     }
 
     const expiresAt = createSessionExpiry();
@@ -51,12 +51,12 @@ export const authService = {
   async getCurrentUser(request: Request) {
     const authentication = await authenticateRequest(request);
     if (!authentication.authenticated) {
-      throw new AppError(authentication.message, 401);
+      throw new UnauthenticatedError(authentication.message);
     }
 
     const user = await userRepository.findById(authentication.userId);
     if (!user || !user.isActive) {
-      throw new AppError("Authentication required.", 401);
+      throw new UnauthenticatedError("Authentication required.");
     }
 
     return {

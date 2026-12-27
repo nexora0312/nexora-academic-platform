@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { successResponse } from "@/lib/api-response";
-import { AppError } from "@/server/errors/app-error";
 import { handleApiError } from "@/server/errors/error-handler";
 import {
   assertTrustedMutation,
@@ -11,6 +10,11 @@ import {
   courseIdSchema,
   updateCourseSchema,
 } from "@/server/validators/academic.schema";
+import {
+  validate,
+  validateJsonBody,
+} from "@/server/validators/validation";
+import { z } from "zod";
 
 const ACADEMIC_MUTATION_ROLES = ["SUPER_ADMIN", "ADMIN"] as const;
 const ACADEMIC_VIEW_ROLES = [
@@ -23,24 +27,9 @@ const ACADEMIC_VIEW_ROLES = [
 ] as const;
 type CourseRouteContext = { params: Promise<{ id: string }> };
 
-async function readJsonBody(request: Request): Promise<unknown> {
-  try {
-    return await request.json();
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      throw new AppError("Request body must be valid JSON.", 400);
-    }
-    throw error;
-  }
-}
-
 async function readCourseId(context: CourseRouteContext): Promise<string> {
-  const { id } = await context.params;
-  const parsed = courseIdSchema.safeParse(id);
-  if (!parsed.success) {
-    throw new AppError("Course ID must be a valid UUID.", 400);
-  }
-  return parsed.data;
+  const params = validate(z.object({ id: courseIdSchema }), await context.params);
+  return params.id;
 }
 
 export async function GET(request: Request, context: CourseRouteContext) {
@@ -67,20 +56,8 @@ export async function PATCH(
       "You do not have permission to manage academic structure.",
     );
     const id = await readCourseId(context);
-    const parsed = updateCourseSchema.safeParse(
-      await readJsonBody(request),
-    );
-    if (!parsed.success) {
-      throw new AppError(
-        "Course data is invalid.",
-        400,
-        parsed.error.issues.map((issue) => ({
-          field: issue.path.join("."),
-          message: issue.message,
-        })),
-      );
-    }
-    const course = await courseService.updateCourse(id, parsed.data);
+    const input = await validateJsonBody(request, updateCourseSchema);
+    const course = await courseService.updateCourse(id, input);
     return NextResponse.json(successResponse(course, "Course updated"));
   } catch (error) {
     return handleApiError(error);

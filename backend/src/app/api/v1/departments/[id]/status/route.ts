@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { successResponse } from "@/lib/api-response";
-import { AppError } from "@/server/errors/app-error";
 import { handleApiError } from "@/server/errors/error-handler";
 import {
   assertTrustedMutation,
@@ -11,21 +10,15 @@ import {
   departmentIdSchema,
   departmentStatusSchema,
 } from "@/server/validators/academic.schema";
+import {
+  validate,
+  validateJsonBody,
+} from "@/server/validators/validation";
+import { z } from "zod";
 
 type DepartmentStatusRouteContext = {
   params: Promise<{ id: string }>;
 };
-
-async function readJsonBody(request: Request): Promise<unknown> {
-  try {
-    return await request.json();
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      throw new AppError("Request body must be valid JSON.", 400);
-    }
-    throw error;
-  }
-}
 
 export async function PATCH(
   request: Request,
@@ -38,27 +31,14 @@ export async function PATCH(
       ["SUPER_ADMIN", "ADMIN"],
       "You do not have permission to manage academic structure.",
     );
-    const { id } = await context.params;
-    const idParsed = departmentIdSchema.safeParse(id);
-    if (!idParsed.success) {
-      throw new AppError("Department ID must be a valid UUID.", 400);
-    }
-    const parsed = departmentStatusSchema.safeParse(
-      await readJsonBody(request),
+    const params = validate(
+      z.object({ id: departmentIdSchema }),
+      await context.params,
     );
-    if (!parsed.success) {
-      throw new AppError(
-        "Department status is invalid.",
-        400,
-        parsed.error.issues.map((issue) => ({
-          field: issue.path.join("."),
-          message: issue.message,
-        })),
-      );
-    }
+    const input = await validateJsonBody(request, departmentStatusSchema);
     const department = await departmentService.updateDepartmentStatus(
-      idParsed.data,
-      parsed.data,
+      params.id,
+      input,
     );
     return NextResponse.json(
       successResponse(department, "Department status updated"),

@@ -18,8 +18,11 @@ Keep handlers focused on boundary work:
 Use HTTP 200 for successful reads/updates, 201 for creation, 204 for successful responses without
 a body, and the documented 4xx/5xx status for errors. Success JSON uses
 `{ success: true, message, data, meta }`; error JSON uses
-`{ success: false, message, errors, meta }`. Validation errors currently use HTTP 400 to preserve
-the existing API contract; use `AppError` for other documented statuses.
+`{ success: false, message, data: null, errors, meta }`.
+Use `validateJsonBody`, `validateQuery`, `validateParams`, or `validate` for Zod
+validation. Validation failures use HTTP 422 with `{ field, message }` entries;
+malformed JSON uses HTTP 400. Use the custom error classes for authentication,
+authorization, missing resources, conflicts, rate limits, and service outages.
 
 ## Security
 
@@ -28,6 +31,5 @@ Prisma Client, never return credential/session internals, and do not expose stac
 database errors in API responses. Protect each route at its boundary; CORS is not authentication
 or a complete CSRF defense.
 
-Only health, authentication, and User Management handlers currently have endpoint contracts.
-Department and course APIs remain unimplemented until their request, response, and authorization
-requirements are approved.
+Health, authentication, user, department, and course APIs use the shared request validation and
+error response contracts. All mutations require trusted origin and CSRF checks where applicable.

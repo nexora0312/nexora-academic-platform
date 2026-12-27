@@ -20,6 +20,7 @@ export interface ApiErrorDetail {
 export interface ApiErrorResponse {
   success: false;
   message: string;
+  data: null;
   errors: unknown[];
   meta: ApiMeta | null;
 }

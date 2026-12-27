@@ -1,10 +1,16 @@
 import { Prisma } from "@prisma/client";
 import { hashPassword } from "@/server/auth/password";
-import { AppError } from "@/server/errors/app-error";
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from "@/server/errors/app-error";
 import { userRepository } from "@/server/repositories/user.repository";
 import type {
   CreateUserInput,
   UpdateUserInput,
+  UserListInput,
 } from "@/server/validators/user.schema";
 
 export type UserActor = { id: string; role: string };
@@ -17,7 +23,7 @@ export function assertCanManageRole(
     actorRole !== "SUPER_ADMIN" &&
     (targetRole === "SUPER_ADMIN" || targetRole === "ADMIN")
   ) {
-    throw new AppError("Only a super administrator can manage administrator roles.", 403);
+    throw new ForbiddenError("Only a super administrator can manage administrator roles.");
   }
 }
 
@@ -26,20 +32,28 @@ function handleUniqueConstraint(error: unknown): never {
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2002"
   ) {
-    throw new AppError("A user with this email already exists.", 409);
+    throw new ConflictError("A user with this email already exists.");
   }
   throw error;
 }
 
 export const userService = {
-  listUsers() {
-    return userRepository.list();
+  async listUsers(input: UserListInput) {
+    const result = await userRepository.list(input);
+    return {
+      items: result.items,
+      meta: {
+        page: input.page,
+        limit: input.limit,
+        total: result.total,
+      },
+    };
   },
 
   async getUser(id: string) {
     const user = await userRepository.findById(id);
     if (!user) {
-      throw new AppError("User not found.", 404);
+      throw new NotFoundError("User not found.");
     }
     return user;
   },
@@ -48,7 +62,7 @@ export const userService = {
     assertCanManageRole(actor.role, input.roleName);
     const role = await userRepository.findRoleByName(input.roleName);
     if (!role) {
-      throw new AppError("The requested role has not been seeded.", 422);
+      throw new ValidationError([{ field: "roleName", message: "The requested role has not been seeded." }]);
     }
 
     try {
@@ -67,7 +81,7 @@ export const userService = {
       actor.id === id &&
       (input.isActive === false || input.roleName !== undefined)
     ) {
-      throw new AppError("You cannot disable or change the role of your own account.", 403);
+      throw new ForbiddenError("You cannot disable or change the role of your own account.");
     }
 
     let roleId: string | undefined;
@@ -75,7 +89,7 @@ export const userService = {
       assertCanManageRole(actor.role, input.roleName);
       const role = await userRepository.findRoleByName(input.roleName);
       if (!role) {
-        throw new AppError("The requested role has not been seeded.", 422);
+        throw new ValidationError([{ field: "roleName", message: "The requested role has not been seeded." }]);
       }
       roleId = role.id;
     }

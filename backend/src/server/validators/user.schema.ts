@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ROLES } from "@/lib/constants";
+import { paginationSchema } from "@/server/validators/validation";
 
 export const userRoleSchema = z.enum(ROLES);
 
@@ -30,7 +31,13 @@ export const updateUserSchema = z
   });
 
 export const userIdSchema = z.uuid();
+export const userListSchema = paginationSchema.extend({
+  search: z.string().trim().max(150).optional(),
+  status: z.enum(["ACTIVE", "INACTIVE"]).optional(),
+  roleName: userRoleSchema.optional(),
+});
 
 export type UserRole = z.infer<typeof userRoleSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type UserListInput = z.infer<typeof userListSchema>;

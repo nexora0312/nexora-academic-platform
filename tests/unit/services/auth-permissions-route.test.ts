@@ -36,7 +36,13 @@ describe("authentication permissions API route", () => {
       message: "Permissions retrieved",
       data: {
         role: "ADMIN",
-        permissions: ["users:read", "users:create", "users:update"],
+        permissions: [
+          "users:read",
+          "users:create",
+          "users:update",
+          "academic_structure:read",
+          "academic_structure:manage",
+        ],
       },
     });
     expect(JSON.stringify(body)).not.toContain("user-1");
@@ -59,7 +65,7 @@ describe("authentication permissions API route", () => {
     expect(body.data.permissions).toContain("users:manage_admin_roles");
   });
 
-  it("returns no current permissions for roles outside user management", async () => {
+  it("returns academic read permissions for academic roles", async () => {
     getCurrentUser.mockResolvedValue({
       id: "user-2",
       email: "student@example.com",
@@ -73,7 +79,9 @@ describe("authentication permissions API route", () => {
     const body = await response.json();
 
     expect(response.status).toBe(200);
-    expect(body.data.permissions).toEqual([]);
+    expect(body.data.permissions).toEqual([
+      "academic_structure:read",
+    ]);
   });
 
   it("requires an authenticated user", async () => {

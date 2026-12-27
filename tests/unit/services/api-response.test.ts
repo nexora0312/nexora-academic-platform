@@ -15,6 +15,7 @@ describe("API response helpers", () => {
     expect(errorResponse("Invalid request", ["email"])).toEqual({
       success: false,
       message: "Invalid request",
+      data: null,
       errors: ["email"],
       meta: null,
     });

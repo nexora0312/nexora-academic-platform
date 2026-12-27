@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import type {
   CreateUserInput,
   UpdateUserInput,
+  UserListInput,
 } from "@/server/validators/user.schema";
 
 const userSelect = {
@@ -59,13 +60,36 @@ export const userRepository = {
     });
   },
 
-  async list() {
-    const users = await prisma.user.findMany({
+  async list(input: UserListInput) {
+    const where: Prisma.UserWhereInput = {
+      ...(input.status === undefined ? {} : { status: input.status }),
+      ...(input.roleName === undefined
+        ? {}
+        : { role: { name: input.roleName } }),
+      ...(input.search === undefined
+        ? {}
+        : {
+            OR: [
+              { email: { contains: input.search } },
+              { firstName: { contains: input.search } },
+              { lastName: { contains: input.search } },
+            ],
+          }),
+    };
+    const [users, total] = await prisma.$transaction([
+      prisma.user.findMany({
       select: userSelect,
       orderBy: { createdAt: "desc" },
-      take: 100,
-    });
-    return users.map(toPublicUser);
+        where,
+        skip: (input.page - 1) * input.limit,
+        take: input.limit,
+      }),
+      prisma.user.count({ where }),
+    ]);
+    return {
+      items: users.map(toPublicUser),
+      total,
+    };
   },
 
   async findById(id: string) {

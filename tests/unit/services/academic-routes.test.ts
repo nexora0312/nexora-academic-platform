@@ -60,7 +60,7 @@ describe("academic API routes", () => {
       }),
     );
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(422);
     expect(createDepartment).not.toHaveBeenCalled();
   });
 
@@ -109,7 +109,7 @@ describe("academic API routes", () => {
       }),
     );
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(422);
     expect(createCourse).not.toHaveBeenCalled();
   });
 

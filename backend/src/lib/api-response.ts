@@ -22,5 +22,5 @@ export function errorResponse(
   errors: unknown[] = [],
   meta: ApiMeta | null = null,
 ): ApiError {
-  return { success: false, message, errors, meta };
+  return { success: false, message, data: null, errors, meta };
 }

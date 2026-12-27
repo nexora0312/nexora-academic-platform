@@ -34,10 +34,10 @@ describe("login API route", () => {
       }),
     );
 
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(422);
     expect(await response.json()).toMatchObject({
       success: false,
-      message: "Login data is invalid.",
+      message: "Validation failed",
     });
     expect(login).not.toHaveBeenCalled();
   });

@@ -1,4 +1,7 @@
-import { AppError } from "@/server/errors/app-error";
+import {
+  ForbiddenError,
+  UnauthenticatedError,
+} from "@/server/errors/app-error";
 import { CSRF_COOKIE_NAME } from "@/lib/constants";
 import { authenticateRequest } from "@/server/middleware/authenticate";
 
@@ -13,10 +16,10 @@ export async function requireUser(
 ) {
   const authentication = await authenticateRequest(request);
   if (!authentication.authenticated) {
-    throw new AppError(authentication.message, 401);
+    throw new UnauthenticatedError(authentication.message);
   }
   if (!authorizeRole(authentication.role, allowedRoles)) {
-    throw new AppError(permissionMessage, 403);
+    throw new ForbiddenError(permissionMessage);
   }
   return { id: authentication.userId, role: authentication.role };
 }
@@ -24,14 +27,14 @@ export async function requireUser(
 export function assertTrustedOrigin(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin) {
-    throw new AppError("A trusted request origin is required.", 403);
+    throw new ForbiddenError("A trusted request origin is required.");
   }
 
   const trustedOrigin = new URL(
     process.env.FRONTEND_URL ?? "http://localhost:3000",
   ).origin;
   if (origin !== trustedOrigin) {
-    throw new AppError("This request origin is not allowed.", 403);
+    throw new ForbiddenError("This request origin is not allowed.");
   }
 }
 
@@ -47,6 +50,6 @@ export function assertTrustedMutation(request: Request) {
   const csrfHeader = request.headers.get("x-csrf-token");
 
   if (!csrfCookie || !csrfHeader || csrfCookie !== csrfHeader) {
-    throw new AppError("A valid CSRF token is required.", 403);
+    throw new ForbiddenError("A valid CSRF token is required.");
   }
 }

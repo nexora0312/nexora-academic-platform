@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { successResponse } from "@/lib/api-response";
-import { AppError } from "@/server/errors/app-error";
 import { handleApiError } from "@/server/errors/error-handler";
 import {
   assertTrustedMutation,
@@ -11,6 +10,11 @@ import {
   departmentIdSchema,
   updateDepartmentSchema,
 } from "@/server/validators/academic.schema";
+import {
+  validate,
+  validateJsonBody,
+} from "@/server/validators/validation";
+import { z } from "zod";
 
 const ACADEMIC_MUTATION_ROLES = ["SUPER_ADMIN", "ADMIN"] as const;
 const ACADEMIC_VIEW_ROLES = [
@@ -23,26 +27,11 @@ const ACADEMIC_VIEW_ROLES = [
 ] as const;
 type DepartmentRouteContext = { params: Promise<{ id: string }> };
 
-async function readJsonBody(request: Request): Promise<unknown> {
-  try {
-    return await request.json();
-  } catch (error) {
-    if (error instanceof SyntaxError) {
-      throw new AppError("Request body must be valid JSON.", 400);
-    }
-    throw error;
-  }
-}
-
 async function readDepartmentId(
   context: DepartmentRouteContext,
 ): Promise<string> {
-  const { id } = await context.params;
-  const parsed = departmentIdSchema.safeParse(id);
-  if (!parsed.success) {
-    throw new AppError("Department ID must be a valid UUID.", 400);
-  }
-  return parsed.data;
+  const params = validate(z.object({ id: departmentIdSchema }), await context.params);
+  return params.id;
 }
 
 export async function GET(
@@ -74,21 +63,9 @@ export async function PATCH(
       "You do not have permission to manage academic structure.",
     );
     const id = await readDepartmentId(context);
-    const parsed = updateDepartmentSchema.safeParse(
-      await readJsonBody(request),
-    );
-    if (!parsed.success) {
-      throw new AppError(
-        "Department data is invalid.",
-        400,
-        parsed.error.issues.map((issue) => ({
-          field: issue.path.join("."),
-          message: issue.message,
-        })),
-      );
-    }
+    const input = await validateJsonBody(request, updateDepartmentSchema);
     const department =
-      await departmentService.updateDepartment(id, parsed.data);
+      await departmentService.updateDepartment(id, input);
     return NextResponse.json(
       successResponse(department, "Department updated"),
     );

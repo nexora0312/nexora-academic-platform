@@ -1,5 +1,8 @@
 import { Prisma } from "@prisma/client";
-import { AppError } from "@/server/errors/app-error";
+import {
+  ConflictError,
+  NotFoundError,
+} from "@/server/errors/app-error";
 import {
   courseRepository,
   departmentRepository,
@@ -20,7 +23,7 @@ function handleUniqueConstraint(error: unknown, message: string): never {
     error instanceof Prisma.PrismaClientKnownRequestError &&
     error.code === "P2002"
   ) {
-    throw new AppError(message, 409);
+    throw new ConflictError(message);
   }
   throw error;
 }
@@ -41,7 +44,7 @@ export const departmentService = {
   async getDepartment(id: string) {
     const department = await departmentRepository.findById(id);
     if (!department) {
-      throw new AppError("Department not found.", 404);
+      throw new NotFoundError("Department not found.");
     }
     return department;
   },
@@ -51,7 +54,7 @@ export const departmentService = {
       input.departmentCode,
     );
     if (duplicate) {
-      throw new AppError("A department with this code already exists.", 409);
+      throw new ConflictError("A department with this code already exists.");
     }
     try {
       return await departmentRepository.create(input);
@@ -95,7 +98,7 @@ export const courseService = {
   async getCourse(id: string) {
     const course = await courseRepository.findById(id);
     if (!course) {
-      throw new AppError("Course not found.", 404);
+      throw new NotFoundError("Course not found.");
     }
     return course;
   },
@@ -105,11 +108,11 @@ export const courseService = {
       input.departmentId,
     );
     if (!department) {
-      throw new AppError("Department not found.", 404);
+      throw new NotFoundError("Department not found.");
     }
     const duplicate = await courseRepository.findByCode(input.courseCode);
     if (duplicate) {
-      throw new AppError("A course with this code already exists.", 409);
+      throw new ConflictError("A course with this code already exists.");
     }
     try {
       return await courseRepository.create(input);
@@ -125,7 +128,7 @@ export const courseService = {
         input.departmentId,
       );
       if (!department) {
-        throw new AppError("Department not found.", 404);
+        throw new NotFoundError("Department not found.");
       }
     }
     try {

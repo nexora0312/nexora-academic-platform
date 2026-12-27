@@ -1,0 +1,137 @@
+LMSSMS 30 - Reusable API Validation and Error Handling Implementation
+Date: 2026-12-27
+
+1. Objective
+Implemented a reusable validation and centralized error-handling system for Campus360 backend
+APIs using Next.js Route Handlers, Zod, TypeScript, and Prisma.
+
+2. Request validation
+Created backend/src/server/validators/validation.ts with reusable helpers for:
+- Zod body validation
+- URL query parameter validation
+- Route parameter validation
+- Pagination validation
+- UUID validation
+- Email validation
+- Field-level Zod error conversion
+
+Pagination defaults are page 1 and limit 20. Page and limit values are coerced and validated,
+and limits are restricted to 1 through 100.
+
+The existing user, department, and course schemas remain Zod-based and strict where supported.
+Allowed status values and required update fields continue to use Zod enums and refinement rules.
+
+3. Centralized application errors
+Created custom application error classes in backend/src/server/errors/app-error.ts:
+- BadRequestError - HTTP 400
+- UnauthenticatedError - HTTP 401
+- ForbiddenError - HTTP 403
+- NotFoundError - HTTP 404
+- ConflictError - HTTP 409
+- ValidationError - HTTP 422
+- TooManyRequestsError - HTTP 429
+- InternalServerError - HTTP 500
+- ServiceUnavailableError - HTTP 503
+
+AppError remains the shared base class and supports status codes and field/error lists.
+
+4. Centralized error handling
+Updated backend/src/server/errors/error-handler.ts to:
+- Map AppError instances to Next.js JSON responses.
+- Return field-level Zod validation errors.
+- Map Prisma P2002 duplicate-key errors to HTTP 409.
+- Map Prisma P2025 missing-record errors to HTTP 404.
+- Map Prisma P2003 foreign-key errors to HTTP 422.
+- Map Prisma connection and timeout errors to HTTP 503.
+- Log unexpected server errors without exposing sensitive error details.
+- Return a generic HTTP 500 response for unhandled exceptions.
+
+Database connection codes handled as HTTP 503 include P1001, P1002, P1017, P2024,
+Prisma initialization errors, and Prisma Rust panic errors.
+
+5. Standard error response
+All error responses use:
+{
+  "success": false,
+  "message": "Validation failed",
+  "data": null,
+  "errors": [
+    {
+      "field": "email",
+      "message": "Invalid email address"
+    }
+  ],
+  "meta": null
+}
+
+Updated backend/src/lib/api-response.ts and backend/src/types/api.ts so the data property
+is always included as null in error responses.
+
+6. Route Handler integration
+Updated all relevant Route Handlers to use shared validation and error handling:
+- users/route.ts
+- users/[id]/route.ts
+- departments/route.ts
+- departments/[id]/route.ts
+- departments/[id]/status/route.ts
+- courses/route.ts
+- courses/[id]/route.ts
+- courses/[id]/status/route.ts
+- auth/login/route.ts
+
+JSON body parsing now uses validateJsonBody. Collection query parameters use validateQuery.
+Route parameters use Zod object schemas. Duplicate route-local parsing and validation logic
+was removed.
+
+Zod validation failures return HTTP 422 by default. Malformed JSON returns HTTP 400.
+Authentication failures return HTTP 401, authorization failures return HTTP 403, missing
+resources return HTTP 404, duplicate records return HTTP 409, and rate-limit failures
+return HTTP 429.
+
+7. User pagination
+Extended the user API to support page, limit, search, status, and roleName query parameters.
+Updated the user repository and user service to use Prisma transactions for paginated items
+and total counts.
+
+User list responses now include page, limit, and total values in the shared meta object.
+
+8. Health and service availability
+Updated readiness handling to use the centralized service-unavailable response mapping.
+Health liveness remains database-independent.
+Readiness failure returns HTTP 503 while retaining no-store cache headers and logging only
+safe error-name metadata.
+
+9. Authorization and authentication
+Updated authorization middleware and authentication service to use dedicated error classes.
+Trusted-origin and CSRF failures return HTTP 403.
+Missing or invalid sessions return HTTP 401.
+Role authorization failures return HTTP 403.
+
+10. Documentation updates
+- backend/src/app/api/v1/README.md
+  Added shared validation and error-handling usage guidance.
+
+- docs/api/error-handling.md
+  Documented reusable Zod validation, custom error classes, Prisma mappings, and status codes.
+
+11. Tests added or updated
+- tests/unit/services/validation-errors.test.ts
+  Email, UUID, pagination, Zod field errors, application statuses, and standard response checks.
+
+- tests/unit/services/api-response.test.ts
+  Standard success and error envelope checks.
+
+- tests/unit/services/academic-routes.test.ts
+  Updated schema failure expectations to HTTP 422.
+
+- tests/unit/services/auth-routes.test.ts
+  Updated login validation response expectations.
+
+- tests/unit/services/auth-permissions-route.test.ts
+  Updated permissions expectations to include implemented academic permissions.
+
+12. Verification results
+- Backend TypeScript typecheck passed.
+- Repository ESLint suite passed.
+- Unit suite passed: 16 test files, 48 tests.
+- No remaining route-local Zod safeParse/readJsonBody implementations in API Route Handlers.

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
-import { errorResponse, successResponse } from "@/lib/api-response";
+import { successResponse } from "@/lib/api-response";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { ServiceUnavailableError } from "@/server/errors/app-error";
+import { handleApiError } from "@/server/errors/error-handler";
 
 const noStoreHeaders = { "Cache-Control": "no-store" };
 
@@ -29,9 +31,10 @@ export async function readinessResponse() {
     logger.error("API health check failed", {
       errorName: error instanceof Error ? error.name : "UnknownError",
     });
-    return NextResponse.json(errorResponse("Database unavailable"), {
-      status: 503,
-      headers: noStoreHeaders,
-    });
+    const response = handleApiError(
+      new ServiceUnavailableError("Database unavailable"),
+    );
+    response.headers.set("Cache-Control", "no-store");
+    return response;
   }
 }
